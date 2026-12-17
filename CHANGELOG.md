@@ -1,3 +1,18 @@
+## 0.0.3
+
+* Agrega `PartnerKeySessionTokenProvider`, la implementacion real (y
+  normal para este producto) de `SessionTokenProvider`: cambia la
+  `partnerKey` de un partner por un token efimero llamando
+  `POST /partner/token` del backend de Evalidia. Antes de esto, el README
+  describia un modelo con un backend de partner intermediario que nunca
+  existio; ahora el SDK trae lo que de verdad hace falta.
+* Corrige los Dart-doc de `EvalidiaConfig`/`SessionTokenProvider` que
+  todavia describian ese modelo viejo.
+* README: nueva seccion "Como cargar tus credenciales" (como guardar la
+  `partnerKey` dentro de la app anfitriona, de mas a menos recomendado) y
+  el ejemplo de Flutter actualizado para usar
+  `PartnerKeySessionTokenProvider` en vez de un provider a mano.
+
 ## 0.0.2
 
 * Reemplaza el `LICENSE`/`CHANGELOG` placeholder: deja explicito que el

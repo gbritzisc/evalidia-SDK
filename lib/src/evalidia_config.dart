@@ -42,12 +42,14 @@ class RegulaLicenses {
 
 /// Configuracion de arranque del SDK.
 ///
-/// IMPORTANTE: esta clase NUNCA debe recibir un API key/secret de partner de
-/// larga duracion. Esas credenciales viven y se usan unicamente en el
-/// backend del partner (ej. backend de Claro), que es quien se autentica
-/// server-to-server contra Evalidia. La app movil solo conoce [partnerId]
-/// (publico, no secreto) y un [SessionTokenProvider] que sabe pedirle a SU
-/// PROPIO backend un token de sesion efimero.
+/// IMPORTANTE: esta clase nunca recibe la `partnerKey` (API key de larga
+/// duracion de este partner) directamente — solo conoce [partnerId]
+/// (publico, no secreto) y un [SessionTokenProvider]. La `partnerKey` se le
+/// pasa, en runtime y desde un origen seguro, a la implementacion por
+/// defecto de ese provider (`PartnerKeySessionTokenProvider`) — ver README,
+/// "Como cargar tus credenciales" — nunca como literal en el codigo fuente
+/// ni como campo de este objeto de configuracion, para que no quede
+/// serializable/logueable por accidente junto con el resto de [EvalidiaConfig].
 class EvalidiaConfig {
   const EvalidiaConfig({
     required this.partnerId,

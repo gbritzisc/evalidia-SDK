@@ -1,12 +1,13 @@
 /// Provee el token de sesion de corta vida que este SDK necesita para
 /// iniciar un flujo de verificacion.
 ///
-/// Quien integra el SDK (ej. el equipo de Claro) debe implementar esta
-/// interfaz haciendo una llamada HTTPS a SU PROPIO backend, que a su vez ya
-/// esta autenticado server-to-server contra el backend de Evalidia (API key
-/// de partner, mTLS, o lo que se acuerde). El SDK, dentro de la app movil,
-/// nunca ve esa credencial de partner de larga duracion: solo recibe el
-/// token efimero que devuelve esta funcion.
+/// Para la mayoria de los partners alcanza con usar la implementacion que
+/// ya trae el SDK, `PartnerKeySessionTokenProvider`: este producto no tiene
+/// un backend de partner intermediario, asi que lo normal es cargar la
+/// `partnerKey` propia (ver README, "Como cargar tus credenciales") y
+/// dejar que esa clase pida el token efimero directo al backend de
+/// Evalidia. Implementar esta interfaz a mano solo hace falta para un caso
+/// avanzado (ej. cachear el token entre sesiones con una politica propia).
 ///
 /// TODO(contrato-backend): acordar vida util del token (propuesta inicial:
 /// minutos, acotado a una sola sesion de verificacion) y que pasa si expira

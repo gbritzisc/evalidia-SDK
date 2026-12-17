@@ -13,6 +13,7 @@ library;
 export 'src/evalidia_config.dart';
 export 'src/evalidia_sdk_client.dart';
 export 'src/session/session_token_provider.dart';
+export 'src/session/partner_key_session_token_provider.dart';
 export 'src/session/evalidia_session.dart';
 export 'src/flows/verification_flow.dart';
 export 'src/flows/document_capture_flow.dart';

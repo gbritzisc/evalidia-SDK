@@ -17,6 +17,60 @@ clientes de Evalidia.
 
 ## Como usarlo
 
+### Como cargar tus credenciales
+
+Evalidia te entrega dos valores por partner: un `partnerId` (publico, no
+secreto) y una `partnerKey` (API key de larga duracion, **secreta**). Este
+producto no tiene un backend de partner intermediario: la `partnerKey` se
+carga **dentro de tu propia app**, y es este SDK, corriendo ahi, el que la
+usa para conseguir un token de sesion efimero (ver `PartnerKeySessionTokenProvider`
+mas abajo) — para todo lo demas (capturas, `/submit`) el SDK usa ese token
+efimero, nunca la `partnerKey` real.
+
+Una key embebida en un APK/IPA siempre se puede extraer (decompilacion,
+APK repackeado) — no hay forma de evitarlo del todo, por eso el backend de
+Evalidia la limita a un solo uso por sesion y la puede revocar/rotar sin
+que vos tengas que publicar una version nueva de tu app mientras tanto
+(ver README de `evalidia_backend`, seccion `/api/partner/token`). Lo que
+si depende de vos es como la guardas **dentro** de tu app. De mas a menos
+recomendado:
+
+1. **Storage nativo cifrado** (Android Keystore / iOS Keychain), por
+   ejemplo con [`flutter_secure_storage`](https://pub.dev/packages/flutter_secure_storage),
+   poblado la primera vez por tu propio mecanismo de distribucion (tu
+   backend de releases, tu MDM, etc., no el de Evalidia). Permite rotar la
+   key sin recompilar la app.
+2. **Inyeccion en build-time**, via `--dart-define=PARTNER_KEY=...` leido
+   con `String.fromEnvironment('PARTNER_KEY')`, con el valor real puesto
+   por tu pipeline de CI/CD (variable secreta del pipeline) — **nunca
+   comiteado al repo** ni puesto como default literal en el codigo. Es el
+   piso minimo aceptable; no permite rotar sin recompilar.
+3. **Nunca aceptable**: la key como string literal hardcodeado en un
+   archivo `.dart` que se commitea, o logueada/mandada a un crash
+   reporter/analytics.
+
+Con la key cargada (por cualquiera de los medios de arriba), usa
+`PartnerKeySessionTokenProvider` — ya incluido en el SDK, no hace falta
+escribir tu propio `SessionTokenProvider`:
+
+```dart
+import 'package:evalidia_sdk/evalidia_sdk.dart' as evalidia;
+
+final partnerKey = await miAlmacenSeguro.leer('evalidia_partner_key');
+// o, minimo: const partnerKey = String.fromEnvironment('PARTNER_KEY');
+
+final sdk = evalidia.EvalidiaSdk.initialize(evalidia.EvalidiaConfig(
+  partnerId: 'tu-partner-id',
+  environment: evalidia.EvalidiaEnvironment.production,
+  baseUrl: Uri.parse('https://api.evalidia.com/'),
+  sessionTokenProvider: evalidia.PartnerKeySessionTokenProvider(
+    partnerKey: partnerKey,
+    baseUrl: Uri.parse('https://api.evalidia.com/'),
+  ),
+  // ...regulaLicenses, etc. (ver paso a paso de Flutter mas abajo)
+));
+```
+
 ### Flutter (apps 100% Flutter)
 
 1. Agregalo al `pubspec.yaml` de tu app (fijate a un tag, nunca a una rama):
@@ -54,34 +108,27 @@ clientes de Evalidia.
    app y empaquetalas como asset propio — el SDK no trae ninguna (ver
    `RegulaLicenses`).
 
-4. Implementá `SessionTokenProvider` contra TU PROPIO backend (nunca
-   hardcodees una API key de partner en la app) y arrancá el SDK:
+4. Cargá tu `partnerKey` de forma segura (ver "Como cargar tus
+   credenciales" arriba) y arrancá el SDK con `PartnerKeySessionTokenProvider`:
 
    ```dart
    import 'package:evalidia_sdk/evalidia_sdk.dart' as evalidia;
    import 'package:flutter/services.dart' show rootBundle;
 
-   class MyBackendTokenProvider implements evalidia.SessionTokenProvider {
-     @override
-     Future<String> fetchSessionToken({required String endUserReference}) async {
-       // Llamada a TU backend (ya autenticado server-to-server contra
-       // Evalidia), no directo al backend de Evalidia.
-       final response = await myHttpClient.post('/evalidia/token', body: {
-         'endUserReference': endUserReference,
-       });
-       return response.data['token'] as String;
-     }
-   }
-
    Future<void> bootstrapEvalidia() async {
      final docLicense = await rootBundle.load('assets/licenses/regula.license');
      final faceLicense = await rootBundle.load('assets/licenses/regula.face.license');
+     final partnerKey = await miAlmacenSeguro.leer('evalidia_partner_key');
+     const baseUrl = 'https://api.evalidia.com/';
 
      final sdk = evalidia.EvalidiaSdk.initialize(evalidia.EvalidiaConfig(
        partnerId: 'tu-partner-id',
        environment: evalidia.EvalidiaEnvironment.production,
-       baseUrl: Uri.parse('https://api.evalidia.com/'),
-       sessionTokenProvider: MyBackendTokenProvider(),
+       baseUrl: Uri.parse(baseUrl),
+       sessionTokenProvider: evalidia.PartnerKeySessionTokenProvider(
+         partnerKey: partnerKey,
+         baseUrl: Uri.parse(baseUrl),
+       ),
        regulaLicenses: evalidia.RegulaLicenses(
          documentReader: docLicense,
          face: faceLicense,
