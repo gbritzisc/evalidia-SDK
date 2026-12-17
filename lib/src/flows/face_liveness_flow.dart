@@ -36,7 +36,7 @@ class FaceLivenessFlow extends VerificationFlow<LivenessData> {
       // documentada de serializar la respuesta para subirla a un backend.
       // ignore: invalid_use_of_visible_for_testing_member
       final data = await apiClient.submitFaceLiveness(session: session, payload: response.toJson());
-      return VerificationSuccess(data);
+      return VerificationSuccess(data.withLocalData(selfie: response.image));
     } on CaptureException catch (e) {
       return e.cancelled
           ? const VerificationCancelled()

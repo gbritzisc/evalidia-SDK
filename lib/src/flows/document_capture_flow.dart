@@ -36,10 +36,21 @@ class DocumentCaptureFlow extends VerificationFlow<DocumentData> {
       // Bytes locales para la comparacion facial EN EL DISPOSITIVO (ver
       // FaceMatchFlow); no es lo que se sube, eso ya va adentro de
       // results.toJson().
-      CaptureCache.instance.putDocumentPortrait(session.sessionId, await gateway.portraitOf(results));
+      final portrait = await gateway.portraitOf(results);
+      CaptureCache.instance.putDocumentPortrait(session.sessionId, portrait);
+      final fields = await gateway.fieldsOf(results);
 
       final data = await apiClient.submitDocumentCapture(session: session, payload: results.toJson());
-      return VerificationSuccess(data);
+      return VerificationSuccess(
+        data.withLocalData(
+          portrait: portrait,
+          personalNumber: fields.personalNumber,
+          birthDate: fields.birthDate,
+          expiryDate: fields.expiryDate,
+          nationality: fields.nationality,
+          sex: fields.sex,
+        ),
+      );
     } on CaptureException catch (e) {
       return e.cancelled
           ? const VerificationCancelled()

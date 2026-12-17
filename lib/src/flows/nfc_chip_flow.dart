@@ -44,13 +44,23 @@ class NfcChipFlow extends VerificationFlow<NfcChipData> {
 
       final results = await gateway.readChip();
 
-      CaptureCache.instance.putChipPortrait(
-        session.sessionId,
-        await gateway.portraitOf(results, fromChip: true),
-      );
+      final portrait = await gateway.portraitOf(results, fromChip: true);
+      CaptureCache.instance.putChipPortrait(session.sessionId, portrait);
+      final fields = await gateway.fieldsOf(results, fromChip: true);
 
       final data = await apiClient.submitNfcChipRead(session: session, payload: results.toJson());
-      return VerificationSuccess(data);
+      return VerificationSuccess(
+        data.withLocalData(
+          portrait: portrait,
+          fullName: fields.fullName,
+          documentNumber: fields.documentNumber,
+          personalNumber: fields.personalNumber,
+          birthDate: fields.birthDate,
+          expiryDate: fields.expiryDate,
+          nationality: fields.nationality,
+          sex: fields.sex,
+        ),
+      );
     } on CaptureException catch (e) {
       return e.cancelled
           ? const VerificationCancelled()

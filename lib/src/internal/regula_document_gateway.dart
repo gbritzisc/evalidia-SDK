@@ -64,6 +64,35 @@ class RegulaDocumentGateway {
       ? results.graphicFieldImageByTypeSource(GraphicFieldType.PORTRAIT, ResultType.RFID_IMAGE_DATA)
       : results.graphicFieldImageByType(GraphicFieldType.PORTRAIT);
 
+  /// Campos de texto leidos del documento (optico o chip), para mostrarlos
+  /// EN EL DISPOSITIVO mientras el contrato con el backend no los cura
+  /// (ver TODO en `DocumentData`/`NfcChipData`). Igual que [portraitOf],
+  /// esto no afecta lo que se sube: `Results.toJson()` ya lleva estos
+  /// mismos datos.
+  Future<IdDocumentFields> fieldsOf(Results results, {bool fromChip = false}) async {
+    Future<String?> text(FieldType type) => fromChip
+        ? results.textFieldValueByTypeSource(type, ResultType.RFID_TEXT_DATA)
+        : results.textFieldValueByType(type);
+
+    var fullName = await text(FieldType.SURNAME_AND_GIVEN_NAMES);
+    if (fullName == null) {
+      final surname = await text(FieldType.SURNAME);
+      final given = await text(FieldType.GIVEN_NAMES);
+      final joined = [surname, given].whereType<String>().join(' ').trim();
+      fullName = joined.isEmpty ? null : joined;
+    }
+
+    return IdDocumentFields(
+      fullName: fullName,
+      documentNumber: await text(FieldType.DOCUMENT_NUMBER),
+      personalNumber: await text(FieldType.PERSONAL_NUMBER),
+      birthDate: await text(FieldType.DATE_OF_BIRTH),
+      expiryDate: await text(FieldType.DATE_OF_EXPIRY),
+      nationality: await text(FieldType.NATIONALITY),
+      sex: await text(FieldType.SEX),
+    );
+  }
+
   Future<void> _ensureReady() async {
     if (!await _reader.isReady) {
       throw const CaptureException(
@@ -96,4 +125,26 @@ class RegulaDocumentGateway {
     });
     return completer.future;
   }
+}
+
+/// Campos de texto de un documento, extraidos localmente (ver
+/// [RegulaDocumentGateway.fieldsOf]).
+class IdDocumentFields {
+  const IdDocumentFields({
+    this.fullName,
+    this.documentNumber,
+    this.personalNumber,
+    this.birthDate,
+    this.expiryDate,
+    this.nationality,
+    this.sex,
+  });
+
+  final String? fullName;
+  final String? documentNumber;
+  final String? personalNumber;
+  final String? birthDate;
+  final String? expiryDate;
+  final String? nationality;
+  final String? sex;
 }

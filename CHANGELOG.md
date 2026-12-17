@@ -1,3 +1,16 @@
+## 0.0.4
+
+* `DocumentData`/`NfcChipData`/`LivenessData` ahora pueden traer, ademas de
+  lo que cura el backend, datos extraidos LOCALMENTE en el dispositivo
+  (`portrait`/`selfie` y el resto de los campos de texto del documento:
+  `personalNumber`, `birthDate`, `expiryDate`, `nationality`, `sex`) solo
+  para que la app anfitriona los pueda mostrar de entrada (preview de
+  fotos, tabla de datos mas completa) mientras el contrato real con el
+  backend no los cura. Nunca se suben: son los mismos bytes/datos que
+  `Results.toJson()` ya subio, devueltos ademas a la app via
+  `DocumentData.withLocalData`/`NfcChipData.withLocalData`/
+  `LivenessData.withLocalData` (ver Dart-doc de esas clases).
+
 ## 0.0.3
 
 * Agrega `PartnerKeySessionTokenProvider`, la implementacion real (y
