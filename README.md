@@ -79,8 +79,8 @@ final sdk = evalidia.EvalidiaSdk.initialize(evalidia.EvalidiaConfig(
    dependencies:
      evalidia_sdk:
        git:
-         url: https://github.com/gbritzisc/evalidia-SDK.git
-         ref: v0.0.2
+         url: https://github.com/grupo-isc/evalidia-SDK.git
+         ref: v0.0.3
    ```
 
 2. Permisos nativos. **Android** (`android/app/src/main/AndroidManifest.xml`,
