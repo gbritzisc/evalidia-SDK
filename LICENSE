@@ -1,1 +1,24 @@
-TODO: Add your license here.
+Copyright (c) 2026 Evalidia. Todos los derechos reservados.
+
+Software propietario — NO es software libre/open source.
+
+Este repositorio (`evalidia_sdk`) y todo su codigo fuente son propiedad de
+Evalidia. Su uso, copia, modificacion, distribucion o integracion en otra
+aplicacion esta permitido UNICAMENTE a clientes de Evalidia autorizados
+por contrato para embeber este SDK de verificacion de identidad en sus
+propias apps, y sujeto a los terminos de ese contrato. Que el repositorio
+sea visible publicamente no constituye una licencia de uso.
+
+Este SDK es una capa sobre componentes de terceros (Regula Forensics:
+Document Reader SDK y Face SDK), sujetos a sus propias licencias
+comerciales. Usarlos requiere una licencia de Regula valida, provista por
+separado a cada cliente y atada al identificador de paquete (package
+name / bundle id) de SU app (ver `RegulaLicenses` en
+`lib/src/evalidia_config.dart`); ninguna licencia de Regula viaja dentro
+de este repositorio.
+
+Cualquier uso fuera de ese marco contractual, incluyendo redistribucion a
+terceros no autorizados, requiere autorizacion expresa y por escrito de
+Evalidia.
+
+Consultas sobre licenciamiento: gerardo.britz@isc.cl

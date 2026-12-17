@@ -1,3 +1,19 @@
 ## 0.0.1
 
-* TODO: Describe initial release.
+Primera version publicada.
+
+* Capa fina sobre Regula Document Reader SDK y Face SDK: los 4 flows
+  (`DocumentCaptureFlow`, `NfcChipFlow`, `FaceLivenessFlow`, `FaceMatchFlow`)
+  hacen captura real con Regula y suben el resultado nativo casi crudo
+  (`toJson()`) a un backend propio.
+* `EvalidiaConfig.regulaLicenses` (`RegulaLicenses`): las licencias de
+  Regula las carga la app anfitriona como asset propio (atadas a su
+  package name), nunca viajan dentro de este SDK.
+* `DeviceContext` / `EndUserContext` / `EvalidiaConfig.partnerId`: lo
+  unico que esta capa agrega por su cuenta ademas de lo que ya resuelve
+  Regula (dispositivo, usuario final, partner).
+* `EvalidiaApiClient`: cliente HTTP hacia el backend de Evalidia
+  (sesiones + captura por capacidad + cierre de sesion).
+* Ningun flow decide "verificado" en el dispositivo: devuelven datos
+  (score de liveness, resultado de passive authentication, score de
+  match facial) y es el backend quien aplica el umbral.
