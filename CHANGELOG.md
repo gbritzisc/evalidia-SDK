@@ -1,3 +1,9 @@
+## 0.0.2
+
+* Reemplaza el `LICENSE`/`CHANGELOG` placeholder: deja explicito que el
+  SDK es propietario (uso restringido a clientes autorizados por
+  contrato), aunque el repositorio sea publico.
+
 ## 0.0.1
 
 Primera version publicada.
